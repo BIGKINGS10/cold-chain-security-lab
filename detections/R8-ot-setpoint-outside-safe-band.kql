@@ -1,0 +1,6 @@
+// R8 setpoint outside the safe band (-30 to -15 C), written, attempted (gateway) or changed/refused (PLC). T0836.
+OtModbus_CL
+| extend sp = coalesce(NewValue, Value)
+| where (Source == 'gw' and IsWrite and Register == 0) or Event in ('setpoint_changed', 'setpoint_rejected')
+| where sp > -15 or sp < -30
+| project TimeGenerated, Source, Event, Client, sp, Action, Phase

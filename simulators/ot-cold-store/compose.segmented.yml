@@ -1,0 +1,12 @@
+# Lab 7.5: zones and conduits (IEC 62443 style). PLC only on the cell network; the only conduit is the gateway,
+# which enforces writes from the HMI only; the PLC safety interlock refuses setpoints outside -30..-15 C.
+name: seclab-ot
+services:
+  plc: { build: ., image: seclab-ot:1, command: python plc.py, environment: { SAFE_LIMITS: "1" }, networks: { cell: { ipv4_address: 10.250.1.10 } } }
+  gw:  { image: seclab-ot:1, command: python gw.py, environment: { MODE: enforce, UPSTREAM: plc, ALLOW_WRITE_FROM: 10.250.2.30 }, depends_on: [plc],
+         networks: { cell: { ipv4_address: 10.250.1.20 }, ops: { ipv4_address: 10.250.2.20 } } }
+  hmi: { image: seclab-ot:1, command: python hmi.py, environment: { TARGET: gw }, depends_on: [gw], networks: { ops: { ipv4_address: 10.250.2.30 } } }
+  attacker: { image: seclab-ot:1, command: sleep infinity, networks: { ops: { ipv4_address: 10.250.2.66 } } }
+networks:
+  cell: { internal: true, ipam: { config: [ { subnet: 10.250.1.0/24 } ] } }
+  ops:  { internal: true, ipam: { config: [ { subnet: 10.250.2.0/24 } ] } }

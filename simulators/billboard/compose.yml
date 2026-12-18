@@ -1,0 +1,28 @@
+# Capstone 8b billboard: CMS, player (the screen), legitimate publisher, attacker. Internal network, nothing on the host.
+# MODE and VERIFY come from the environment: as found = MODE=asfound VERIFY=0; hardened = MODE=hardened VERIFY=1.
+name: seclab-bb
+services:
+  cms:
+    build: .
+    image: seclab-bb:1
+    command: python cms.py
+    environment: { MODE: "${MODE:-asfound}", PUBLISHER_TOKEN: "${PUBLISHER_TOKEN:-}" }
+    volumes: [ "./keys:/keys:ro" ]
+    networks: { bb: { ipv4_address: 10.251.0.10 } }
+  player:
+    image: seclab-bb:1
+    command: python player.py
+    environment: { VERIFY: "${VERIFY:-0}" }
+    volumes: [ "./keys:/keys:ro" ]
+    depends_on: [cms]
+    networks: { bb: { ipv4_address: 10.251.0.20 } }
+  publisher:
+    image: seclab-bb:1
+    command: sleep infinity
+    networks: { bb: { ipv4_address: 10.251.0.30 } }
+  attacker:
+    image: seclab-bb:1
+    command: sleep infinity
+    networks: { bb: { ipv4_address: 10.251.0.66 } }
+networks:
+  bb: { internal: true, ipam: { config: [ { subnet: 10.251.0.0/24 } ] } }

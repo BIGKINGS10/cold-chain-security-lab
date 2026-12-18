@@ -1,0 +1,9 @@
+# Labs 7.2-7.4: FLAT network (the common real-world gap). Gateway in monitor mode; the attacker can also reach the PLC.
+name: seclab-ot
+services:
+  plc: { build: ., image: seclab-ot:1, command: python plc.py, networks: { flat: { ipv4_address: 10.250.0.10 } } }
+  gw:  { image: seclab-ot:1, command: python gw.py, environment: { MODE: monitor, UPSTREAM: plc }, depends_on: [plc], networks: { flat: { ipv4_address: 10.250.0.20 } } }
+  hmi: { image: seclab-ot:1, command: python hmi.py, environment: { TARGET: gw }, depends_on: [gw], networks: { flat: { ipv4_address: 10.250.0.30 } } }
+  attacker: { image: seclab-ot:1, command: sleep infinity, networks: { flat: { ipv4_address: 10.250.0.66 } } }
+networks:
+  flat: { internal: true, ipam: { config: [ { subnet: 10.250.0.0/24 } ] } }

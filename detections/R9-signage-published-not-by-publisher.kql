@@ -1,0 +1,6 @@
+// R9 signage content published, or CMS signed in to, with the shared admin account, by a non-publisher, or unsigned.
+// MITRE ATT&CK T1491.002 External Defacement, T1078.001 Default Accounts.
+Signage_CL
+| where Source == 'cms'
+| where (Event == 'login_ok' and User == 'admin') or (Event == 'publish' and (User != 'publisher' or Signed == false))
+| project TimeGenerated, Event, User, Client, Version, Headline, Phase

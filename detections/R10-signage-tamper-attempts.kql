@@ -1,0 +1,4 @@
+// R10 signage tamper attempts: denied publishes, failed CMS logins, or content rejected by a player (bad signature or replay).
+Signage_CL
+| where (Source == 'player' and Event == 'rejected') or (Source == 'cms' and Event in ('publish_denied', 'login_fail'))
+| summarize attempts = count(), events = make_set(Event), reasons = make_set(Reason), firstSeen = min(TimeGenerated) by Phase

@@ -1,0 +1,10 @@
+// R2 VIP failed sign-in (Microsoft Sentinel, scheduled every 15 min, look back 1 h). MITRE ATT&CK T1110.
+// Watchlist "VIP" holds high-value accounts (finance, accounts payable, admins) with a Role column.
+// Tuning: sign-in interrupts are not failures (stay signed in 50140, MFA prompts, consent required 65001).
+let vip = _GetWatchlist('VIP') | extend VipRole = tostring(column_ifexists('Role', '')) | project UPN = tolower(tostring(SearchKey)), VipRole;
+SigninLogs
+| where ResultType != "0"
+| where ResultType !in ("50140", "50074", "50072", "50076", "50125", "50158", "16000", "65001")
+| extend UPN = tolower(UserPrincipalName)
+| join kind=inner vip on UPN
+| summarize failures = count(), errors = make_set(ResultType), apps = make_set(AppDisplayName), lastFailure = max(TimeGenerated) by UserPrincipalName, IPAddress, VipRole
